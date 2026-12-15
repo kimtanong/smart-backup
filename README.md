@@ -4,6 +4,18 @@
 
 Create a new local snapshot with a SHA-256 integrity manifest, and verify a snapshot before recovery. Never overwrites an existing snapshot; symlinks and special files are rejected. Not incremental, encrypted, or a replacement for off-site backups. Use a quiescent trusted source; concurrent changes and hostile filesystem races are outside this prototype's scope.
 
+## Install from source
+
+From a cloned repository in a virtual environment:
+
+```sh
+python -m pip install .
+smart-backup create ./source ./snapshot-001
+smart-backup verify ./snapshot-001
+```
+
+Versioned distributions are available from [GitHub Releases](https://github.com/kimtanong/smart-backup/releases) after package checks succeed. PyPI publication is pending.
+
 ## Usage
 
 Python 3.9+; standard library only.

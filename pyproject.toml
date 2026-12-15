@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-backup"
+dynamic = ["version"]
+description = "Local snapshot creation and SHA-256 integrity verification."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+maintainers = [{name = "Kim Angelo Tanong"}]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Utilities"]
+
+[project.urls]
+Homepage = "https://github.com/kimtanong/smart-backup"
+Issues = "https://github.com/kimtanong/smart-backup/issues"
+
+[project.scripts]
+smart-backup = "smart_backup.backup:main"
+
+[tool.setuptools]
+packages = ["smart_backup"]
+
+[tool.setuptools.dynamic]
+version = {file = ["VERSION"]}

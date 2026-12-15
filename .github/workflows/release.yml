@@ -20,6 +20,29 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -v
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Verify installed wheel outside source checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/package-test"
+          venv="$RUNNER_TEMP/package-test"
+          "$venv/bin/python" -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          mkdir -p source
+          printf 'sample\n' > source/example.txt
+          "$venv/bin/smart-backup" create source snapshot
+          "$venv/bin/smart-backup" verify snapshot
+          "$venv/bin/python" -c 'from smart_backup import verify; from pathlib import Path; assert not any(verify(Path("snapshot")).values())'
+      - name: Generate checksums
+        run: (cd dist && sha256sum ./*.whl ./*.tar.gz > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-distributions
+          path: dist/
+          if-no-files-found: error
   publish:
     needs: verify
     if: github.ref == 'refs/heads/main'
@@ -30,7 +53,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Publish versioned source preview
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-distributions
+          path: dist
+      - name: Publish preview with distributions
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -42,4 +69,4 @@ jobs:
             echo "Release already exists; leaving it unchanged."
             exit 0
           fi
-          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$version — Preview" --notes-file CHANGELOG.md --prerelease
+          gh release create "v$version" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$version — Installable package preview" --notes-file CHANGELOG.md --prerelease

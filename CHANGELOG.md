@@ -1,3 +1,11 @@
+# v0.2.0 — Installable package preview
+
+- Installable CLI and importable snapshot functions.
+- Build, distribution checks and installed-wheel roundtrip test.
+- Trusted Publisher workflow with registration gate; PyPI publication pending.
+
+---
+
 # v0.1.0 — Initial preview
 
 Local snapshot creation, SHA-256 integrity verification, tamper detection and overwrite protection.
