@@ -2,7 +2,7 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import tempfile
 
@@ -48,14 +48,37 @@ def create(source, dest):
             raise
     return expected
 
+def unique_entries(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate manifest key')
+        result[key] = value
+    return result
+
+def load_manifest(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('Manifest must be a regular file')
+    expected = json.loads(path.read_text(encoding='utf-8'),
+                          object_pairs_hook=unique_entries)
+    if not isinstance(expected, dict):
+        raise ValueError('Invalid manifest')
+    for key, checksum in expected.items():
+        name = PurePosixPath(key)
+        if (not name.parts or name.is_absolute() or '..' in name.parts
+                or name.as_posix() != key or '\x00' in key):
+            raise ValueError('Invalid manifest path')
+        if (not isinstance(checksum, str) or len(checksum) != 64
+                or any(c not in '0123456789abcdef' for c in checksum)):
+            raise ValueError('Invalid manifest checksum')
+    return expected
+
 def verify(dest):
     if dest.is_symlink() or (dest/'data').is_symlink() or (dest/'manifest.json').is_symlink():
         raise ValueError('Symlink unsupported')
     if not (dest/'data').is_dir():
         raise ValueError('Missing data directory')
-    expected=json.loads((dest/'manifest.json').read_text(encoding='utf-8'))
-    if not isinstance(expected,dict):
-        raise ValueError('Invalid manifest')
+    expected = load_manifest(dest/'manifest.json')
     actual=inventory(dest/'data')
     return {'missing': sorted(expected.keys()-actual.keys()),
             'extra': sorted(actual.keys()-expected.keys()),

@@ -1,3 +1,11 @@
+# v0.2.1 — Manifest validation
+
+- Reject malformed manifests, duplicate keys, invalid relative paths, and invalid SHA-256 values.
+- Reject non-regular manifest files before reading them.
+- Add regression tests for invalid manifests, FIFOs, and empty snapshots.
+
+---
+
 # v0.2.0 — Installable package preview
 
 - Installable CLI and importable snapshot functions.
