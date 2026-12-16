@@ -11,11 +11,13 @@ requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
 maintainers = [{name = "Kim Angelo Tanong"}]
+keywords = ["backup","snapshot","sha256","file-integrity"]
 classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Utilities"]
 
 [project.urls]
 Homepage = "https://github.com/kimtanong/smart-backup"
 Issues = "https://github.com/kimtanong/smart-backup/issues"
+Documentation = "https://github.com/kimtanong/smart-backup#readme"
 
 [project.scripts]
 smart-backup = "smart_backup.backup:main"
