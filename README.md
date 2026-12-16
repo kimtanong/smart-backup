@@ -1,5 +1,7 @@
 # Smart Backup
 
+[![PyPI version](https://img.shields.io/pypi/v/smart-backup)](https://pypi.org/project/smart-backup/) [![Package checks](https://github.com/kimtanong/smart-backup/actions/workflows/package.yml/badge.svg?branch=main)](https://github.com/kimtanong/smart-backup/actions/workflows/package.yml)
+
 [![Tests](https://github.com/kimtanong/smart-backup/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/kimtanong/smart-backup/actions/workflows/tests.yml)
 
 Create a new local snapshot with a SHA-256 integrity manifest, and verify a snapshot before recovery. Never overwrites an existing snapshot; symlinks and special files are rejected. Not incremental, encrypted, or a replacement for off-site backups. Use a quiescent trusted source; concurrent changes and hostile filesystem races are outside this prototype's scope.
@@ -11,6 +13,19 @@ python -m pip install smart-backup
 ```
 
 [Public PyPI distribution](https://pypi.org/project/smart-backup/) · Initial published version: 0.2.0.
+
+## Try it in a minute
+
+In a new empty working directory, try a disposable snapshot:
+
+```sh
+mkdir source
+printf 'example\n' > source/example.txt
+smart-backup create source snapshot-001
+smart-backup verify snapshot-001
+```
+
+The verification result should report empty `missing`, `extra`, and `changed` lists. Use a new destination; existing snapshots are never overwritten.
 
 ## Install from source
 
