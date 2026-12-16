@@ -50,7 +50,7 @@ python backup.py verify ./snapshot-001
 
 ## Development
 
-Run `python -m unittest -v`. CI runs the unit tests on Python 3.11, 3.12 and 3.14; see the live status badge above. Review limitations before real-world use.
+Run `python -m unittest -v`. CI runs the unit tests on Python 3.11, 3.12 and 3.14; see the live status badge above. Verification rejects malformed manifests, duplicate paths, invalid SHA-256 values, and non-regular manifest files. The manifest is not a signature; an attacker who can rewrite both data and manifest is outside the integrity model. Review limitations before real-world use.
 
 Issues and pull requests welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
